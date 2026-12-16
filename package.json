@@ -1,0 +1,22 @@
+{
+  "name": "spec2test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rovo agent that turns Jira acceptance criteria into committed, tracked tests (Codegeist 2026).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/lib.test.mjs test/demo-fixtures.test.mjs",
+    "lint": "forge lint",
+    "deploy": "forge deploy",
+    "install:jira": "forge install --product jira",
+    "tunnel": "forge tunnel"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  }
+}

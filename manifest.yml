@@ -1,0 +1,228 @@
+modules:
+  # ---------------------------------------------------------------- Rovo agent
+  rovo:agent:
+    - key: spec2test-agent
+      name: Spec2Test
+      description: >-
+        Turns a Jira story's acceptance criteria into automated tests, commits
+        them to the story's Bitbucket pull request and reports which criteria
+        are covered.
+      icon: resource:static;icon.svg
+      prompt: resource:prompts;agent.txt
+      conversationStarters:
+        - Write tests for this story
+        - Are this story's acceptance criteria testable?
+        - Which acceptance criteria are not tested yet?
+        - Show me the code changed for this story
+        - Post a coverage report on this ticket
+      followUpPrompt: >-
+        Suggest the single most useful next step: write the missing tests,
+        commit the reviewed tests, or post the coverage report.
+      actions:
+        - get-ticket-context
+        - get-code-context
+        - check-coverage
+        - commit-tests
+        - post-coverage-report
+      skills:
+        - write-acceptance-tests
+
+  # ---------------------------------------------------------------- Rovo skill
+  rovo:skill:
+    - key: write-acceptance-tests
+      source:
+        dir: skills/write-acceptance-tests
+      dependencies:
+        tools:
+          - get-ticket-context
+          - get-code-context
+          - check-coverage
+          - commit-tests
+          - post-coverage-report
+
+  # ---------------------------------------------------------------- MCP server
+  rovo:mcp:
+    - key: spec2test-mcp
+      name: Spec2Test
+      tools:
+        - get-ticket-context
+        - get-code-context
+        - check-coverage
+        - commit-tests
+        - post-coverage-report
+
+  # ---------------------------------------------------------------- Actions
+  action:
+    - key: get-ticket-context
+      name: Get ticket context
+      function: fn-get-ticket-context
+      actionVerb: GET
+      description: >-
+        Read a Jira story: summary, status, numbered acceptance criteria (AC1,
+        AC2, ...), linked issues and recent bugs in the same components. Use
+        this first whenever the user asks about tests or acceptance criteria.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SHOP-12. Defaults to the issue the user is
+            viewing in Jira; required when called from an external MCP client.
+
+    - key: get-code-context
+      name: Get code context
+      function: fn-get-code-context
+      actionVerb: GET
+      description: >-
+        Find the open Bitbucket pull request for a Jira story and return its
+        branch, changed files, a trimmed diff, the existing test files and one
+        example test to copy the style from. Use before writing any test.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SHOP-12. Defaults to the issue the user is
+            viewing in Jira; required when called from an external MCP client.
+
+    - key: check-coverage
+      name: Check acceptance coverage
+      function: fn-check-coverage
+      actionVerb: GET
+      description: >-
+        Compare a story's acceptance criteria with the tests on its pull request
+        branch and return each criterion as covered or missing. Read-only. Use
+        when asked what is tested, what is missing, or whether a story is safe
+        to ship.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SHOP-12. Defaults to the issue the user is
+            viewing in Jira; required when called from an external MCP client.
+
+    - key: commit-tests
+      name: Commit tests to pull request
+      function: fn-commit-tests
+      actionVerb: CREATE
+      description: >-
+        Commit one test file to the story's pull request branch. Only call after
+        the user has reviewed the test code and said to commit it. Every test
+        title must contain its tag, for example "[SHOP-12 AC2]".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SHOP-12. Defaults to the issue the user is
+            viewing in Jira; required when called from an external MCP client.
+        filePath:
+          title: File path
+          type: string
+          required: true
+          description: Path of the test file inside the repository, for example
+            tests/cart.spec2test.test.js or e2e/cart.spec2test.spec.js. Must be
+            inside the configured test folder or browser test folder.
+        content:
+          title: File content
+          type: string
+          required: true
+          description: The complete test file content.
+        commitMessage:
+          title: Commit message
+          type: string
+          required: false
+          description: Commit message. Defaults to "SHOP-12 Add acceptance tests
+            (Spec2Test)".
+
+    - key: post-coverage-report
+      name: Post coverage report
+      function: fn-post-coverage-report
+      actionVerb: UPDATE
+      description: >-
+        Post a comment on the Jira story listing each acceptance criterion as
+        covered or missing, with links to the tests. Use after tests are
+        committed or when the user asks to report coverage on the ticket.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SHOP-12. Defaults to the issue the user is
+            viewing in Jira; required when called from an external MCP client.
+
+  # ---------------------------------------------------------------- UI
+  jira:issuePanel:
+    - key: spec2test-panel
+      title: Acceptance coverage
+      icon: resource:static;icon.svg
+      resource: panel
+      render: native
+      resolver:
+        function: fn-resolver
+
+  jira:adminPage:
+    - key: spec2test-admin
+      title: Spec2Test settings
+      resource: admin
+      render: native
+      resolver:
+        function: fn-resolver
+
+  # ---------------------------------------------------------------- Merge gate
+  webtrigger:
+    - key: spec2test-gate
+      function: fn-gate
+      response:
+        type: dynamic
+
+  # ---------------------------------------------------------------- Functions
+  function:
+    - key: fn-get-ticket-context
+      handler: index.getTicketContext
+    - key: fn-get-code-context
+      handler: index.getCodeContext
+    - key: fn-check-coverage
+      handler: index.checkCoverage
+    - key: fn-commit-tests
+      handler: index.commitTests
+    - key: fn-post-coverage-report
+      handler: index.postCoverageReport
+    - key: fn-resolver
+      handler: index.resolver
+    - key: fn-gate
+      handler: index.gate
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: prompts
+    path: prompts
+  - key: static
+    path: static
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+  external:
+    fetch:
+      backend:
+        - address: api.bitbucket.org
+
+app:
+  id: ari:cloud:ecosystem::app/9d901f88-f7f8-4b4f-b89c-174d67ee32b1
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: spec2t
+    description: Turn Jira acceptance criteria into committed, tracked tests
+    keywords:
+      - acceptance-tests
+      - test-coverage
