@@ -52,5 +52,6 @@ Agents are most useful when they write and code judges. Splitting the work betwe
 ## Try it
 - **Install link:** <paste the Developer Console distribution link>
 - **Code:** https://github.com/krishnachitanyapidugu-sys/spec2test
+- **Sample store to test with:** https://github.com/krishnachitanyapidugu-sys/spec2test-sample
 - **Video:** https://youtu.be/wtsw0NqG2rc
 - **Setup:** README, section "Install".

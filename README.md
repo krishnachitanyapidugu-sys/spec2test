@@ -50,6 +50,8 @@ The agent writes tests; **plain code** decides coverage. A criterion passes only
 
 You need a Jira Cloud site with Rovo, and a Bitbucket Cloud repository with Pipelines.
 
+**No project to try it on?** Import the [sample store](https://github.com/krishnachitanyapidugu-sys/spec2test-sample) into Bitbucket: the pipeline, the merge gate and a feature branch without tests are ready, and its README has every step.
+
 1. Open the install link and choose your Jira site.
 2. In Jira, open the gear icon → **Marketplace apps** → **Spec2Test settings** and enter:
    - the Bitbucket workspace and repository slug;
