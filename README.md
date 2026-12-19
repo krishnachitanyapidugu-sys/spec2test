@@ -51,7 +51,7 @@ The agent writes tests; **plain code** decides coverage. A criterion passes only
 You need a Jira Cloud site with Rovo, and a Bitbucket Cloud repository with Pipelines.
 
 1. Open the install link and choose your Jira site.
-2. In Jira, open **Apps → Spec2Test settings** and enter:
+2. In Jira, open the gear icon → **Marketplace apps** → **Spec2Test settings** and enter:
    - the Bitbucket workspace and repository slug;
    - a **repository access token** (Bitbucket → Repository settings → Access tokens) with *Repositories: Read & Write*, *Pull requests: Read* and *Pipelines: Read*. Paste it only into this page; it is stored as a Forge secret;
    - the test folders (defaults `tests` and `e2e`) and the framework.

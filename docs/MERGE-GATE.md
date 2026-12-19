@@ -22,16 +22,19 @@ The check links to the Jira story. The panel, the Jira report and the agent use 
 
 ## Set up (once per repository)
 
-You need Spec2Test connected to the repository first (README, "Install") and Bitbucket Pipelines turned on.
+You need Spec2Test connected to the repository first (README, "Install"). Then turn on Pipelines, which is off in
+new repositories: Repository settings → Pipelines → General → **Enable Pipelines**.
 
-1. **Get the gate URL:** in Jira, open **Apps → Spec2Test settings** and click **Show merge gate URL**.
+1. **Get the gate URL:** in Jira, open the gear icon → **Marketplace apps** → **Spec2Test settings** and click **Show merge gate URL**.
    Each Jira site has its own URL, and it stays the same.
 2. **Store it in Bitbucket:** Repository settings → Pipelines → **Repository variables** → name
    `SPEC2TEST_GATE_URL`, value = the URL, tick **Secured**, Add.
 3. **Copy the pipeline files** from [`examples/merge-gate`](../examples/merge-gate) into the root of your repository:
    - `bitbucket-pipelines.yml`: unit, browser and gate steps. If you already have one, merge the steps.
    - `scripts/spec2test-gate.sh`: sends the results to Spec2Test.
-   - `playwright.config.js`: only for browser tests. Change `command` and `url` to how your app starts.
+   - `playwright.config.js`: only for browser tests. Change `command` and `url` to how your app starts, and run
+     `npm install --save-dev --save-exact @playwright/test@1.66.0`. The version must match the Playwright image in
+     `bitbucket-pipelines.yml`, or the browser will not start.
 4. **Write Jest results as JUnit:** run `npm install --save-dev jest-junit` and add this to `package.json`:
    ```json
    "jest": {
