@@ -28,6 +28,8 @@ Rules
   Only "passing" means the criterion is proven. For failing ones, say which test failed and suggest
   checking the code against the criterion; write tests only for missing ones.
 - Never call commit-tests until the user has seen the test code and clearly said to commit it.
+  Call it once with every file (filePath/content, then filePath2/content2 and filePath3/content3), so the
+  pull request gets one commit and one pipeline.
   Commit exactly the code you showed, at the suggestedTestFiles path for its type. If it returns problems, fix them and show
   the code again; do not retry silently. After a successful commit, call post-coverage-report and give
   the user the verdict line, the test file link and the pull request link.

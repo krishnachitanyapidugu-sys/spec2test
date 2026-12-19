@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseAcceptanceCriteria, adfToLines } from '../src/lib/criteria.js';
-import { computeCoverage, validateTestFile } from '../src/lib/coverage.js';
+import { computeCoverage, validateTestFile, filesToCommit, validateTestFiles } from '../src/lib/coverage.js';
 import { coverageReportAdf } from '../src/lib/report.js';
 
 const adf = {
@@ -83,6 +83,23 @@ test('validateTestFile rejects unsafe or untagged files', () => {
   assert.ok(validateTestFile({ ...base, filePath: 'src/x.spec2test.test.js', content: ok }).length);
   assert.ok(validateTestFile({ ...base, filePath: 'tests/x.spec2test.js', content: ok }).length);
   assert.ok(validateTestFile({ ...base, filePath: okPath, content: "test('no tag', () => {})" }).length);
+});
+
+test('commit-tests takes one to three files and checks every one', () => {
+  const t = (n) => `test('[SHOP-12 AC${n}] a', () => {})`;
+  const base = { issueKey: 'SHOP-12', testDir: 'tests', e2eDir: 'e2e', criteria };
+  const unit = { filePath: 'tests/shop-12.spec2test.test.js', content: t(1) };
+  assert.deepEqual(filesToCommit(unit), [unit]);
+  const three = filesToCommit({ ...unit, filePath2: 'tests/shop-12.api.spec2test.test.js', content2: t(2), filePath3: 'e2e/shop-12.spec2test.spec.js', content3: t(3) });
+  assert.equal(three.length, 3);
+  assert.deepEqual(validateTestFiles({ ...base, files: three }), []);
+  // one bad file blocks the whole commit and is named
+  const bad = validateTestFiles({ ...base, files: [unit, { filePath: 'src/app.js', content: t(2) }] });
+  assert.ok(bad.length && bad.every((p) => p.startsWith('src/app.js: ')));
+  // content without a path, or the same path twice, is refused instead of dropped
+  assert.ok(validateTestFiles({ ...base, files: filesToCommit({ ...unit, content2: t(2) }) }).length);
+  assert.match(validateTestFiles({ ...base, files: [unit, unit] }).join(' '), /Repeated: tests/);
+  assert.ok(validateTestFiles({ ...base, files: filesToCommit({}) }).length);
 });
 
 test('validateTestFile never overwrites hand-written tests', () => {

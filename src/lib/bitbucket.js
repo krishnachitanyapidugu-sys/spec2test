@@ -226,14 +226,14 @@ export async function listTestFiles(ref) {
 }
 
 /**
- * Commit a single file to a branch (Bitbucket "create commit by uploading a file").
+ * Commit one or more files to a branch as a single commit, so the PR starts one pipeline, not one per file.
  * Returns the new commit hash, read from the Location header of the 201 answer
  * (empty string if Bitbucket did not send one).
  */
-export async function commitFile({ branch, filePath, content, message }) {
+export async function commitFiles({ branch, files, message }) {
   const { base } = await repo();
   const form = new URLSearchParams();
-  form.set(filePath, content);
+  for (const { filePath, content } of files) form.set(filePath, content);
   form.set('message', message);
   form.set('branch', branch);
   const location = await bb(`${base}/src`, {

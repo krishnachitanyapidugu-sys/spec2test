@@ -2,8 +2,8 @@
 // The payload holds the action inputs, plus payload.context with the
 // Jira issue the user is looking at (when there is one).
 import { getTicketContext as jiraTicketContext, addComment } from '../lib/jira.js';
-import { getCodeContext as bbCodeContext, findPullRequest, listTestFiles, readFile, commitFile, fileWebUrl, getTestRun } from '../lib/bitbucket.js';
-import { computeCoverage, applyRunResults, validateTestFile, verdictLine, bugCoverage } from '../lib/coverage.js';
+import { getCodeContext as bbCodeContext, findPullRequest, listTestFiles, readFile, commitFiles, fileWebUrl, getTestRun } from '../lib/bitbucket.js';
+import { computeCoverage, applyRunResults, filesToCommit, validateTestFiles, verdictLine, bugCoverage } from '../lib/coverage.js';
 import { coverageReportAdf } from '../lib/report.js';
 import { getConfig } from '../lib/config.js';
 import { linkedPullRequests, parseBitbucketPrUrl } from '../lib/graph.js';
@@ -137,12 +137,12 @@ export const checkCoverage = safe('check-coverage', async (payload, context) => 
 
 export const commitTests = safe('commit-tests', async (payload, context) => {
   const issueKey = resolveIssueKey(payload);
-  const { filePath, content } = payload;
+  const files = filesToCommit(payload);
   const cfg = await getConfig();
   const ticket = await jiraTicketContext(issueKey, accountOf(context));
 
-  const problems = validateTestFile({
-    issueKey, filePath, content, testDir: cfg.testDir, e2eDir: cfg.e2eDir, criteria: ticket.acceptanceCriteria,
+  const problems = validateTestFiles({
+    issueKey, files, testDir: cfg.testDir, e2eDir: cfg.e2eDir, criteria: ticket.acceptanceCriteria,
   });
   if (problems.length) return { committed: false, problems };
 
@@ -150,7 +150,7 @@ export const commitTests = safe('commit-tests', async (payload, context) => {
   if (!pr) return { committed: false, problems: [`No open pull request mentions ${issueKey}.`] };
 
   const message = payload.commitMessage || `${issueKey} Add acceptance tests (Spec2Test)`;
-  const newCommit = await commitFile({ branch: pr.branch, filePath, content, message });
+  const newCommit = await commitFiles({ branch: pr.branch, files, message });
 
   // Bitbucket moves the PR to the new commit a moment later. Wait briefly so a
   // coverage report posted right after this reads the new test file, not the old head.
@@ -161,12 +161,12 @@ export const commitTests = safe('commit-tests', async (payload, context) => {
     await new Promise((r) => setTimeout(r, 1000));
   }
   const commit = newCommit || after.commit;
-  const fileUrl = await fileWebUrl(commit, filePath);
+  const fileUrls = await Promise.all(files.map((f) => fileWebUrl(commit, f.filePath)));
   return {
     committed: true,
     branch: pr.branch,
     commit,
-    fileUrl,
+    fileUrls,
     pullRequest: pr.url,
     next: 'Bitbucket Pipelines now runs the tests on the PR. Call post-coverage-report to update the Jira ticket.',
   };

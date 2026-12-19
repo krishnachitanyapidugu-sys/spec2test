@@ -96,6 +96,23 @@ export function validateTestFile({ issueKey, filePath, content, testDir, e2eDir,
   return problems;
 }
 
+/** commit-tests takes up to three files (unit, API, browser) as flat inputs: Rovo inputs cannot be lists. */
+export function filesToCommit(payload = {}) {
+  return ['', '2', '3']
+    .map((n) => ({ filePath: String(payload[`filePath${n}`] || '').trim(), content: payload[`content${n}`] || '' }))
+    .filter((f, i) => i === 0 || f.filePath || f.content.trim());
+}
+
+/** Problems across all files of one commit, each prefixed with its path. Empty list means OK. */
+export function validateTestFiles({ files, ...rest }) {
+  const problems = files.flatMap(({ filePath, content }) =>
+    validateTestFile({ ...rest, filePath, content }).map((p) => (files.length > 1 ? `${filePath || '(no path)'}: ${p}` : p)));
+  const paths = files.map((f) => f.filePath);
+  const repeated = [...new Set(paths.filter((p, i) => p && paths.indexOf(p) !== i))];
+  if (repeated.length) problems.push(`Each file needs its own path. Repeated: ${repeated.join(', ')}.`);
+  return problems;
+}
+
 /**
  * Combine "a tagged test exists" with test results for the same commit.
  *

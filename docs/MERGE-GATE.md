@@ -31,6 +31,7 @@ new repositories: Repository settings → Pipelines → General → **Enable Pip
    `SPEC2TEST_GATE_URL`, value = the URL, tick **Secured**, Add.
 3. **Copy the pipeline files** from [`examples/merge-gate`](../examples/merge-gate) into the root of your repository:
    - `bitbucket-pipelines.yml`: unit, browser and gate steps. If you already have one, merge the steps.
+     It runs on pull requests and on `main`; change `main` if your main branch has another name.
    - `scripts/spec2test-gate.sh`: sends the results to Spec2Test.
    - `playwright.config.js`: only for browser tests. Change `command` and `url` to how your app starts, and run
      `npm install --save-dev --save-exact @playwright/test@1.66.0`. The version must match the Playwright image in

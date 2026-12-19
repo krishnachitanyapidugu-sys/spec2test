@@ -8,7 +8,7 @@ Claude Desktop, Cursor or any MCP client can use them with **its own model**.
 | `get-ticket-context` | Story summary, numbered acceptance criteria, linked issues, recent bugs | no |
 | `get-code-context` | Open PR for the story: changed files, diff, source files, example test | no |
 | `check-coverage` | Each criterion covered / missing, decided by tags in test titles | no |
-| `commit-tests` | Commit one `*.spec2test.*` test file to the PR branch (server-side checks) | yes |
+| `commit-tests` | Commit up to three `*.spec2test.*` test files to the PR branch in one commit (server-side checks) | yes |
 | `post-coverage-report` | Post the ✅/❌ coverage comment on the Jira story | yes |
 
 Outside Jira there is no "current issue", so always name it: *"Which acceptance criteria of SHOP-1 are untested?"*

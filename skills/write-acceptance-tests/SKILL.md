@@ -54,7 +54,9 @@ allowed-tools: get-ticket-context get-code-context check-coverage commit-tests p
    - API tests: `const request = require('supertest'); const app = require('../src/app');` then
      `await request(app).get('/api/cart').expect(200)`. Assert status code and the exact JSON fields.
 6. Show the user each file path and its full code. Ask: "Commit these to <branch>?"
-7. Only after a clear yes, call `commit-tests` once per file with `filePath` and `content`.
+7. Only after a clear yes, call `commit-tests` ONCE with all the files: `filePath` + `content`, then
+   `filePath2` + `content2` and `filePath3` + `content3` for the second and third file. Never call it once per
+   file: each commit starts another pipeline.
    - If it returns `problems`, fix them and show the corrected code again.
 8. Call `post-coverage-report` and share the verdict line plus the PR link. Mention that the PR's
    "Spec2Test: acceptance criteria" check turns green only when every criterion's test passes in the pipeline.

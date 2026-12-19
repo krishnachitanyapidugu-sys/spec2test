@@ -107,9 +107,9 @@ modules:
       function: fn-commit-tests
       actionVerb: CREATE
       description: >-
-        Commit one test file to the story's pull request branch. Only call after
-        the user has reviewed the test code and said to commit it. Every test
-        title must contain its tag, for example "[SHOP-12 AC2]".
+        Commit up to three test files to the story's PR branch in one commit.
+        Call once with all files, only after the user reviewed the code and said
+        to commit. Every test title must contain its tag, e.g. "[SHOP-12 AC2]".
       inputs:
         issueKey:
           title: Issue key
@@ -129,6 +129,28 @@ modules:
           type: string
           required: true
           description: The complete test file content.
+        filePath2:
+          title: Second file path
+          type: string
+          required: false
+          description: Path of the second test file, when there is one. Same rules as
+            filePath; must be a different path.
+        content2:
+          title: Second file content
+          type: string
+          required: false
+          description: The complete content of the second test file.
+        filePath3:
+          title: Third file path
+          type: string
+          required: false
+          description: Path of the third test file, when there is one. Same rules as
+            filePath; must be a different path.
+        content3:
+          title: Third file content
+          type: string
+          required: false
+          description: The complete content of the third test file.
         commitMessage:
           title: Commit message
           type: string
