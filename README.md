@@ -61,7 +61,7 @@ You need a Jira Cloud site with Rovo, and a Bitbucket Cloud repository with Pipe
    - Cart total includes 18% GST
    - Empty cart shows "Your cart is empty"
    ```
-4. Open the story, click the apps icon under its title and choose **Acceptance coverage** to add the panel. Then ask Rovo: *"Write the missing acceptance tests for SHOP-12"*.
+4. Open the story, click the apps icon near its title and choose **Acceptance coverage** to add the panel. Then ask Rovo: *"Write the missing acceptance tests for SHOP-12"*.
 
 Optional extras:
 - **Merge gate:** [docs/MERGE-GATE.md](docs/MERGE-GATE.md) (pipeline step plus one secured variable).
