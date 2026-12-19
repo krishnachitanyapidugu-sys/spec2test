@@ -1,5 +1,7 @@
 # Devpost submission text
 
+> Submitted 2026-12-19: https://devpost.com/software/spec2test (editable until Dec 23, 1:30 am IST). The live page is newer than the draft below.
+
 **Project name:** Spec2Test
 **Tagline:** Every Jira story ships with proof.
 **Category:** Apps for Software Teams
@@ -49,6 +51,6 @@ Agents are most useful when they write and code judges. Splitting the work betwe
 
 ## Try it
 - **Install link:** <paste the Developer Console distribution link>
-- **Code:** <public repo URL>
-- **Video:** <YouTube URL>
+- **Code:** https://github.com/krishnachitanyapidugu-sys/spec2test
+- **Video:** https://youtu.be/wtsw0NqG2rc
 - **Setup:** README, section "Install".

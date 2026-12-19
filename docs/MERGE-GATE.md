@@ -22,19 +22,31 @@ The check links to the Jira story. The panel, the Jira report and the agent use 
 
 ## Set up (once per repository)
 
-1. **Upgrade the Jira installation** (the gate adds a web trigger, which is a major version):
-   ```powershell
-   forge install --upgrade --site one-atlas-xzqx.atlassian.net --product jira -e development
-   ```
-2. **Create the gate URL:**
-   ```powershell
-   forge webtrigger create -f spec2test-gate -s one-atlas-xzqx.atlassian.net -p Jira -e development --noKeyExpiry
-   ```
-3. **Store it in Bitbucket:** Repository settings → Pipelines → **Repository variables** → name
+You need Spec2Test connected to the repository first (README, "Install") and Bitbucket Pipelines turned on.
+
+1. **Get the gate URL:** in Jira, open **Apps → Spec2Test settings** and click **Show merge gate URL**.
+   Each Jira site has its own URL, and it stays the same.
+2. **Store it in Bitbucket:** Repository settings → Pipelines → **Repository variables** → name
    `SPEC2TEST_GATE_URL`, value = the URL, tick **Secured**, Add.
-4. **Copy the pipeline** from the demo repo: `bitbucket-pipelines.yml` (unit, browser, gate steps),
-   `scripts/spec2test-gate.sh` and `playwright.config.js`.
-5. **Require it before merge** (optional): Repository settings → **Branch restrictions** → `main` →
+3. **Copy the pipeline files** from [`examples/merge-gate`](../examples/merge-gate) into the root of your repository:
+   - `bitbucket-pipelines.yml`: unit, browser and gate steps. If you already have one, merge the steps.
+   - `scripts/spec2test-gate.sh`: sends the results to Spec2Test.
+   - `playwright.config.js`: only for browser tests. Change `command` and `url` to how your app starts.
+4. **Write Jest results as JUnit:** run `npm install --save-dev jest-junit` and add this to `package.json`:
+   ```json
+   "jest": {
+     "testMatch": ["**/tests/**/*.test.js"],
+     "reporters": ["default", ["jest-junit", {
+       "outputDirectory": "test-results",
+       "outputName": "jest.xml",
+       "titleTemplate": "{title}"
+     }]]
+   }
+   ```
+   Commit `package-lock.json` too, because the pipeline runs `npm ci`.
+5. **Open or update a pull request** with the Jira key in its title or branch. When the pipeline ends,
+   the pull request shows **Spec2Test: acceptance criteria**.
+6. **Require it before merge** (optional): Repository settings → **Branch restrictions** → `main` →
    Merge settings → **Minimum number of successful builds for the last commit with no failed
    builds and no in progress builds** = 1. On Bitbucket Premium the check blocks the Merge button;
    on Free/Standard it shows as a warning on the PR.

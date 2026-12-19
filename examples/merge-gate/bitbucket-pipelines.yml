@@ -1,0 +1,44 @@
+image: node:22
+
+definitions:
+  steps:
+    # Test steps record a failure instead of stopping the pipeline, so the merge gate
+    # still runs and reports which acceptance criteria are affected. The gate step then fails.
+    - step: &unit
+        name: Unit and API tests
+        caches:
+          - node
+        script:
+          - npm ci
+          - mkdir -p test-results
+          - npm test || echo "Unit and API tests" > test-results/unit.failed
+        artifacts:
+          - test-results/**
+    - step: &e2e
+        name: Browser tests
+        image: mcr.microsoft.com/playwright:v1.66.0-noble
+        caches:
+          - node
+        script:
+          - npm ci
+          - mkdir -p test-results
+          - if ls e2e/*.spec.js >/dev/null 2>&1; then npx playwright test || echo "Browser tests" > test-results/e2e.failed; else echo "No browser tests yet"; fi
+        artifacts:
+          - test-results/**
+
+pipelines:
+  default:
+    - step: *unit
+    - step: *e2e
+    - step:
+        name: Test result
+        script:
+          - sh scripts/spec2test-gate.sh
+  pull-requests:
+    '**':
+      - step: *unit
+      - step: *e2e
+      - step:
+          name: Spec2Test merge gate
+          script:
+            - sh scripts/spec2test-gate.sh

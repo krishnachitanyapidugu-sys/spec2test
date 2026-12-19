@@ -1,4 +1,5 @@
 import Resolver from '@forge/resolver';
+import { webTrigger } from '@forge/api';
 import { coverageFor } from './actions/index.js';
 
 // Merge gate web trigger (called from Bitbucket Pipelines)
@@ -37,6 +38,18 @@ r.define('getConfig', async ({ context }) => {
 r.define('saveConfig', async ({ payload, context }) => {
   if (context.moduleKey !== ADMIN_MODULE) throw new Error('Not allowed');
   return saveConfig(payload);
+});
+
+// The merge gate's web trigger URL for this site. It is a secret (see src/gate.js), so only the
+// admin page can read it, and only when the admin asks for it.
+r.define('getGateUrl', async ({ context }) => {
+  if (context.moduleKey !== ADMIN_MODULE) throw new Error('Not allowed');
+  try {
+    return { ok: true, url: await webTrigger.getUrl('spec2test-gate') };
+  } catch (err) {
+    console.error(`[gate-url] ${err.message}`);
+    return { ok: false };
+  }
 });
 
 export const resolver = r.getDefinitions();
